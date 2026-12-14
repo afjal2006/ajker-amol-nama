@@ -69,7 +69,8 @@
     <!-- TODO: href-এ আসল APK ফাইলের download link বসান -->
     <a class="btn btn-apk" href="https://github.com/afjal2006/ajker-amol-nama/releases/download/v1.1.0/ajker-amol-nama.apk" download id="apkBtn" style="font-size:20px;padding:18px 36px">⬇ অ্যাপ ডাউনলোড করুন (APK)</a>
   </div>
-  <p class="soon">Version 1.0.0 &nbsp;|&nbsp; ফাইল সাইজ: 25 MB &nbsp;|&nbsp; Android 6.0+</p>
+  <p class="soon"><span id="verInfo">Version 1.1.0 &nbsp;|&nbsp; ফাইল সাইজ: 5.2 MB</span> &nbsp;|&nbsp; Android 6.0+</p>
+  <p class="soon" style="font-size:17px;font-weight:bold;color:#0b6e4f">⬇ মোট ডাউনলোড: <span id="dlCount">...</span> বার</p>
 </header>
 
 <section>
@@ -133,5 +134,25 @@
   <p>© 2026 Ajker Amol Nama. সর্বস্বত্ব সংরক্ষিত।</p>
 </footer>
 
+
+<script>
+(function(){
+  var bn = function(n){ return String(n).replace(/[0-9]/g, function(d){ return "০১২৩৪৫৬৭৮৯"[d]; }); };
+  fetch("update.json").then(function(r){ return r.json(); }).then(function(d){
+    document.getElementById("verInfo").innerHTML = "Version " + d.versionName + " &nbsp;|&nbsp; ফাইল সাইজ: " + d.fileSize;
+  }).catch(function(){});
+  function loadCount(){
+    fetch("https://api.github.com/repos/afjal2006/ajker-amol-nama/releases?per_page=100")
+      .then(function(r){ return r.json(); })
+      .then(function(rels){
+        var total = 0;
+        rels.forEach(function(rel){ (rel.assets || []).forEach(function(a){ total += a.download_count || 0; }); });
+        document.getElementById("dlCount").textContent = bn(total);
+      }).catch(function(){});
+  }
+  loadCount();
+  setInterval(loadCount, 60000);
+})();
+</script>
 </body>
 </html>
