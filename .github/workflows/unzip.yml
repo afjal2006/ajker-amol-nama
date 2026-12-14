@@ -12,6 +12,7 @@ jobs:
         run: |
           unzip -o "GitHub Ready ZIP.zip"
           rm "GitHub Ready ZIP.zip"
+          rm -f .github/workflows/build-apk.yml
       - name: Commit files
         run: |
           git config user.name "github-actions"
