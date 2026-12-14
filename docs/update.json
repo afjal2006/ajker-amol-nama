@@ -1,0 +1,11 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "apkUrl": "https://github.com/afjal2006/ajker-amol-nama/releases/download/v1.0.0/ajker-amol-nama.apk",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "updateTitle": "নতুন আপডেট এসেছে",
+  "whatsNew": ["প্রথম প্রকাশ"],
+  "mandatory": false,
+  "fileSize": "25 MB",
+  "releaseDate": "2026-12-14"
+}

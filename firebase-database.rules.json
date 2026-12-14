@@ -1,0 +1,116 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "app_config": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'h38fzYtAwxXYqIVAdCCnnAn321j1' && root.child('admins').child(auth.uid).child('active').val() === true"
+    },
+    "published_content": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'h38fzYtAwxXYqIVAdCCnnAn321j1' && root.child('admins').child(auth.uid).child('active').val() === true",
+      "dua_categories": {
+        "$id": {
+          ".validate": "newData.hasChildren(['id', 'titleBn', 'isActive']) && newData.child('isActive').val() === true"
+        }
+      },
+      "duas": {
+        "$id": {
+          ".validate": "newData.hasChildren(['id', 'categoryId', 'titleBn', 'arabic', 'isActive']) && newData.child('isActive').val() === true"
+        }
+      },
+      "hadiths": {
+        "$id": {
+          ".validate": "newData.hasChildren(['id', 'titleBn', 'arabic', 'bengaliText', 'isActive']) && newData.child('isActive').val() === true"
+        }
+      },
+      "articles": {
+        "$id": {
+          ".validate": "newData.hasChildren(['id', 'titleBn', 'bodyBn', 'isActive']) && newData.child('isActive').val() === true"
+        }
+      },
+      "mahfils": {
+        "$id": {
+          ".validate": "newData.hasChildren(['id', 'titleBn', 'isActive']) && newData.child('isActive').val() === true"
+        }
+      },
+      "azan_audios": {
+        "$id": {
+          ".validate": "newData.hasChildren(['id', 'titleBn', 'isActive']) && newData.child('isActive').val() === true"
+        }
+      }
+    },
+    "announcements": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'h38fzYtAwxXYqIVAdCCnnAn321j1' && root.child('admins').child(auth.uid).child('active').val() === true",
+      "$id": {
+        ".validate": "newData.hasChildren(['id', 'title', 'body', 'isActive']) && newData.child('isActive').val() === true"
+      }
+    },
+    "admin_drafts": {
+      ".read": "auth != null && auth.uid === 'h38fzYtAwxXYqIVAdCCnnAn321j1' && root.child('admins').child(auth.uid).child('active').val() === true",
+      ".write": "auth != null && auth.uid === 'h38fzYtAwxXYqIVAdCCnnAn321j1' && root.child('admins').child(auth.uid).child('active').val() === true"
+    },
+    "users": {
+      ".read": "auth != null && auth.uid === 'h38fzYtAwxXYqIVAdCCnnAn321j1' && root.child('admins').child(auth.uid).child('active').val() === true",
+      ".write": false,
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth.uid === 'h38fzYtAwxXYqIVAdCCnnAn321j1' && root.child('admins').child(auth.uid).child('active').val() === true))",
+        ".write": "auth != null && auth.uid === 'h38fzYtAwxXYqIVAdCCnnAn321j1' && root.child('admins').child(auth.uid).child('active').val() === true",
+        "uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('users').child($uid).child('isBlocked').val() !== true && root.child('users').child($uid).child('isActive').val() !== false",
+          ".validate": "newData.isString() && newData.val() === $uid"
+        },
+        "email": {
+          ".write": "auth != null && auth.uid === $uid && root.child('users').child($uid).child('isBlocked').val() !== true && root.child('users').child($uid).child('isActive').val() !== false",
+          ".validate": "newData.isString() && newData.val().length <= 150"
+        },
+        "displayName": {
+          ".write": "auth != null && auth.uid === $uid && root.child('users').child($uid).child('isBlocked').val() !== true && root.child('users').child($uid).child('isActive').val() !== false",
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "deviceModel": {
+          ".write": "auth != null && auth.uid === $uid && root.child('users').child($uid).child('isBlocked').val() !== true && root.child('users').child($uid).child('isActive').val() !== false",
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "sdkInt": {
+          ".write": "auth != null && auth.uid === $uid && root.child('users').child($uid).child('isBlocked').val() !== true && root.child('users').child($uid).child('isActive').val() !== false",
+          ".validate": "newData.isNumber()"
+        },
+        "language": {
+          ".write": "auth != null && auth.uid === $uid && root.child('users').child($uid).child('isBlocked').val() !== true && root.child('users').child($uid).child('isActive').val() !== false",
+          ".validate": "newData.isString() && (newData.val() === 'bn' || newData.val() === 'en' || newData.val() === 'ar')"
+        },
+        "appVersion": {
+          ".write": "auth != null && auth.uid === $uid && root.child('users').child($uid).child('isBlocked').val() !== true && root.child('users').child($uid).child('isActive').val() !== false",
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "fcmToken": {
+          ".write": "auth != null && auth.uid === $uid && root.child('users').child($uid).child('isBlocked').val() !== true && root.child('users').child($uid).child('isActive').val() !== false",
+          ".validate": "newData.isString() && newData.val().length <= 512"
+        },
+        "updatedAtMillis": {
+          ".write": "auth != null && auth.uid === $uid && root.child('users').child($uid).child('isBlocked').val() !== true && root.child('users').child($uid).child('isActive').val() !== false",
+          ".validate": "newData.isNumber()"
+        },
+        "isBlocked": {
+          ".validate": "newData.isBoolean()"
+        },
+        "isActive": {
+          ".validate": "newData.isBoolean()"
+        },
+        "role": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30"
+        }
+      }
+    },
+    "admins": {
+      ".read": false,
+      ".write": false,
+      "$uid": {
+        ".read": "auth != null && auth.uid === 'h38fzYtAwxXYqIVAdCCnnAn321j1' && auth.uid === $uid",
+        ".write": false
+      }
+    }
+  }
+}
