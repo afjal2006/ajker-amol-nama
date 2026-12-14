@@ -1,0 +1,226 @@
+name: Build Release APK v1.1.0
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Prepare signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > app/release.p12
+          python3 - << 'PY'
+          import pathlib
+          p = pathlib.Path('app/build.gradle.kts')
+          s = p.read_text()
+          signing = '''
+              signingConfigs {
+                  create("release") {
+                      storeFile = file("release.p12")
+                      storeType = "PKCS12"
+                      storePassword = System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias = System.getenv("KEY_ALIAS")
+                      keyPassword = System.getenv("KEY_PASSWORD")
+                  }
+              }
+          '''
+          s = s.replace('    buildTypes {', signing + '    buildTypes {', 1)
+          s = s.replace('        release {\n            isMinifyEnabled = true',
+                        '        release {\n            signingConfig = signingConfigs.getByName("release")\n            isMinifyEnabled = true', 1)
+          p.write_text(s)
+          print('signing added')
+          PY
+      - name: Fix missing dp import
+        run: |
+          python3 - << 'PY'
+          import pathlib
+          p = pathlib.Path('app/src/main/java/com/ajkeramolnama/app/MainActivity.kt')
+          s = p.read_text()
+          if 'import androidx.compose.ui.unit.dp' not in s:
+              s = s.replace('import androidx.compose.ui.Modifier',
+                            'import androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp', 1)
+              p.write_text(s)
+              print('dp import added')
+          PY
+      - name: Apply new prayer times design and version 1.1.0
+        run: |
+          cat > /tmp/home.b64 << 'B64EOF'
+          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
+          B64EOF
+          base64 -d /tmp/home.b64 | gunzip > app/src/main/java/com/ajkeramolnama/app/ui/screens/HomeScreen.kt
+          python3 - << 'PY'
+          import pathlib, re
+          p = pathlib.Path('app/build.gradle.kts'); s = p.read_text()
+          s = re.sub(r'versionCode = \d+', 'versionCode = 2', s)
+          s = re.sub(r'versionName = "[^"]*"', 'versionName = "1.1.0"', s)
+          p.write_text(s)
+          for name in ('docs/index.html',):
+              p = pathlib.Path(name)
+              if p.exists():
+                  p.write_text(p.read_text().replace('/releases/download/v1.0.0/', '/releases/download/v1.1.0/'))
+          print('design + version applied')
+          PY
+      - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          gradle assembleRelease --stacktrace 2>&1 | tee build.log
+      - name: Save error log
+        if: failure()
+        run: |
+          tail -n 250 build.log > build-error.txt || true
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add build-error.txt
+          git commit -m "Build error log" || true
+          git push || true
+      - name: Rename APK
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk ajker-amol-nama.apk
+          sha256sum ajker-amol-nama.apk
+          ls -lh ajker-amol-nama.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ajker-amol-nama-apk
+          path: ajker-amol-nama.apk
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.1.0 ajker-amol-nama.apk --title "আজকের আমল নামা v1.1.0" --notes "নামাজের সময়ের নতুন ইউনিক ডিজাইন" || gh release upload v1.1.0 ajker-amol-nama.apk --clobber
+      - name: Update update.json with real SHA-256
+        run: |
+          python3 - << 'PY'
+          import hashlib, json, pathlib
+          apk = pathlib.Path('ajker-amol-nama.apk')
+          sha = hashlib.sha256(apk.read_bytes()).hexdigest()
+          size_mb = round(apk.stat().st_size / (1024 * 1024), 1)
+          for name in ('docs/update.json', 'update.json'):
+              p = pathlib.Path(name)
+              if not p.exists():
+                  continue
+              data = json.loads(p.read_text())
+              data['versionCode'] = 2
+              data['versionName'] = '1.1.0'
+              data['apkUrl'] = 'https://github.com/afjal2006/ajker-amol-nama/releases/download/v1.1.0/ajker-amol-nama.apk'
+              data['whatsNew'] = ['নামাজের সময়ের নতুন ইউনিক ডিজাইন', 'পরবর্তী নামাজ সোনালি রঙে হাইলাইট হবে']
+              data['releaseDate'] = '2026-12-14'
+              data['sha256'] = sha
+              data['fileSize'] = f'{size_mb} MB'
+              p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+              print(name, sha, size_mb)
+          PY
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add docs/update.json update.json docs/index.html app/build.gradle.kts app/src/main/java/com/ajkeramolnama/app/ui/screens/HomeScreen.kt
+          git diff --cached --quiet || git commit -m "Release v1.1.0: new prayer times design"
+          git push
