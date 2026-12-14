@@ -1,0 +1,26 @@
+name: Fix counter text color
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make counter text bright gold
+        run: |
+          python3 - << 'PY'
+          import pathlib
+          p = pathlib.Path('docs/index.html')
+          s = p.read_text()
+          s = s.replace('style="font-size:17px;font-weight:bold;color:#0b6e4f"',
+                        'style="font-size:18px;font-weight:bold;color:#ffd75e;text-shadow:0 1px 4px rgba(0,0,0,.45)"')
+          p.write_text(s)
+          print('color fixed')
+          PY
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add docs/index.html
+          git diff --cached --quiet || git commit -m "Make download counter text bright gold"
+          git push
