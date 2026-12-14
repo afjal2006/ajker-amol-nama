@@ -14,8 +14,8 @@ android {
         applicationId = "com.ajkeramolnama.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         buildConfigField("String", "UPDATE_JSON_URL", "\"https://afjal2006.github.io/ajker-amol-nama/update.json\"")
 
@@ -25,8 +25,19 @@ android {
         }
     }
 
+
+    signingConfigs {
+        create("release") {
+            storeFile = file("release.p12")
+            storeType = "PKCS12"
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_ALIAS")
+            keyPassword = System.getenv("KEY_PASSWORD")
+        }
+    }
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

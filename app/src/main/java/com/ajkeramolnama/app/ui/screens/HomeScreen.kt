@@ -36,6 +36,10 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.AccessTime
+import androidx.compose.material.icons.rounded.WbTwilight
+import androidx.compose.material.icons.rounded.WbCloudy
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -766,7 +770,7 @@ private fun PrayerTimesChecklist(
                 .clip(RoundedCornerShape(18.dp))
                 .background(
                     Brush.linearGradient(
-                        listOf(RoyalGreen, TurquoisePrimary)
+                        listOf(RoyalGreen, Color(0xFF8A6D1F), GoldenYellow)
                     )
                 )
                 .padding(horizontal = 16.dp, vertical = 14.dp)
@@ -788,12 +792,30 @@ private fun PrayerTimesChecklist(
                         color = GoldBright
                     )
                 }
-                Text(
-                    text = cd.remainingText,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 20.sp,
-                    color = GoldBright
-                )
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color(0xFF7A5C00).copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, GoldBright.copy(alpha = 0.8f))
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Icon(
+                            Icons.Rounded.AccessTime,
+                            contentDescription = null,
+                            tint = GoldBright,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = cd.remainingText,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 18.sp,
+                            color = GoldBright
+                        )
+                    }
+                }
             }
         }
     }
@@ -849,49 +871,89 @@ private fun PrayerTimesChecklist(
     }
 
     val rows = listOf(
-        Triple(PrayerKey.FAJR to AmolJewelTheme.SKY_BLUE, strings.fajr, data.fajr to todayAmal.fajr),
+        Triple(PrayerKey.FAJR to AmolJewelTheme.GOLDEN, strings.fajr, data.fajr to todayAmal.fajr),
         Triple(PrayerKey.DHUHR to AmolJewelTheme.GOLDEN, strings.dhuhr, data.dhuhr to todayAmal.dhuhr),
         Triple(PrayerKey.ASR to AmolJewelTheme.TURQUOISE, strings.asr, data.asr to todayAmal.asr),
         Triple(PrayerKey.MAGHRIB to AmolJewelTheme.SOFT_PINK, strings.maghrib, data.maghrib to todayAmal.maghrib),
         Triple(PrayerKey.ISHA to AmolJewelTheme.PURPLE, strings.isha, data.isha to todayAmal.isha)
     )
+    val prayerIcons = mapOf(
+        PrayerKey.FAJR to Icons.Rounded.NightsStay,
+        PrayerKey.DHUHR to Icons.Rounded.WbSunny,
+        PrayerKey.ASR to Icons.Rounded.WbCloudy,
+        PrayerKey.MAGHRIB to Icons.Rounded.WbTwilight,
+        PrayerKey.ISHA to Icons.Rounded.Bedtime
+    )
 
     rows.forEach { (keyTheme, label, pair) ->
         val (key, rowTheme) = keyTheme
         val (timeStr, checked) = pair
+        val isNext = countdown?.prayerKey == key
         Surface(
             onClick = { onTogglePrayer(key) },
-            shape = RoundedCornerShape(16.dp),
-            color = if (checked) rowTheme.tintedSurface() else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+            shape = RoundedCornerShape(20.dp),
+            color = if (isNext) Color(0xFFFFF1CC) else rowTheme.tintedSurface(),
             border = BorderStroke(
-                width = 1.dp,
-                color = if (checked) rowTheme.borderColor() else MaterialTheme.colorScheme.outlineVariant
-            )
+                width = if (isNext) 1.5.dp else 1.dp,
+                color = if (isNext) GoldenYellow else rowTheme.borderColor()
+            ),
+            shadowElevation = if (isNext) 6.dp else 1.dp
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 11.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(rowTheme.badgeBrush()),
+                    contentAlignment = Alignment.Center
+                ) {
                     Icon(
-                        imageVector = if (checked) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                        imageVector = prayerIcons[key] ?: Icons.Rounded.WbSunny,
                         contentDescription = null,
-                        tint = if (checked) rowTheme.accentText() else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = label,
-                        fontWeight = FontWeight.Bold,
-                        color = if (checked) rowTheme.accentText() else MaterialTheme.colorScheme.onSurface
+                        tint = Color.White,
+                        modifier = Modifier.size(26.dp)
                     )
                 }
+                Spacer(modifier = Modifier.width(14.dp))
                 Text(
-                    text = timeStr,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = rowTheme.accentText()
+                    text = label,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    color = if (isNext) RoyalGreen else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = timeStr,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 20.sp,
+                        color = rowTheme.accentText()
+                    )
+                    if (isNext) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = GoldenYellow
+                        ) {
+                            Text(
+                                text = "আসছে",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF5C4300),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+                Icon(
+                    imageVector = if (checked) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                    contentDescription = null,
+                    tint = if (checked) rowTheme.accentText() else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
             }
         }

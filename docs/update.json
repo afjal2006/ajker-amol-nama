@@ -1,11 +1,12 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0.0",
-  "apkUrl": "https://github.com/afjal2006/ajker-amol-nama/releases/download/v1.0.0/ajker-amol-nama.apk",
-  "sha256": "7874071f734b8ce055d9ba01c52f419bbed148dc7e4172bf9cebb24a36796898",
+  "versionCode": 2,
+  "versionName": "1.1.0",
+  "apkUrl": "https://github.com/afjal2006/ajker-amol-nama/releases/download/v1.1.0/ajker-amol-nama.apk",
+  "sha256": "7c75561770c52021feb65c60047f5c2f2b32589ee90457e6a539dfb07c039081",
   "updateTitle": "নতুন আপডেট এসেছে",
   "whatsNew": [
-    "প্রথম প্রকাশ"
+    "নামাজের সময়ের নতুন ইউনিক ডিজাইন",
+    "পরবর্তী নামাজ সোনালি রঙে হাইলাইট হবে"
   ],
   "mandatory": false,
   "fileSize": "5.2 MB",
